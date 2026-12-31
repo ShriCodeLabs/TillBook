@@ -5,14 +5,19 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+env:
+  CI: true
+  CAPACITOR_TELEMETRY: "false"
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Set up Node.js 24
         uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -23,24 +28,61 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install dependencies
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install npm dependencies
         run: npm install --legacy-peer-deps
 
       - name: Build Tillbook web bundle
         run: npm run build
 
-      - name: Add Android platform
+      - name: Create Android project if missing
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
           fi
 
+      - name: Install matching Android SDK platform & accept licenses
+        run: |
+          COMPILE_SDK=$(grep -oE 'compileSdkVersion\s*=\s*[0-9]+' android/variables.gradle | grep -oE '[0-9]+' | head -n 1 || echo "37")
+          echo "Detected compileSdkVersion: $COMPILE_SDK"
+          SDK_DIR="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "Using SDK_DIR: $SDK_DIR"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-${COMPILE_SDK}" || sdkmanager --channel=1 "platforms;android-${COMPILE_SDK}"
+          BUILD_TOOLS=$(sdkmanager --list | grep -oE "build-tools;${COMPILE_SDK}\.[0-9]+\.[0-9]+" | sort -V | tail -n 1 || true)
+          if [ -n "$BUILD_TOOLS" ]; then
+            echo "Installing $BUILD_TOOLS"
+            sdkmanager "$BUILD_TOOLS" || true
+          fi
+          echo "sdk.dir=${SDK_DIR}" > android/local.properties
+
       - name: Add camera permission for barcode scanner & UPI proof photos
         run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
-            sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <application|' "$MANIFEST"
-          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest_path.read_text(encoding="utf-8")
+          additions = []
+          if "android.permission.CAMERA" not in text:
+              additions.append('    <uses-permission android:name="android.permission.CAMERA" />')
+          if "android.hardware.camera" not in text:
+              additions.append('    <uses-feature android:name="android.hardware.camera" android:required="false" />')
+          if additions:
+              text = text.replace("<application", "\n".join(additions) + "\n    <application", 1)
+              manifest_path.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Copy Tillbook launcher icons
+        run: |
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            dir="android/app/src/main/res/mipmap-${density}"
+            mkdir -p "$dir"
+            cp -f public/pwa-192x192.png "$dir/ic_launcher.png"
+            cp -f public/pwa-192x192.png "$dir/ic_launcher_round.png"
+            cp -f public/pwa-512x512.png "$dir/ic_launcher_foreground.png"
+          done
 
       - name: Sync web build into Android project
         run: npx cap sync android
@@ -49,11 +91,12 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload downloadable Tillbook APK
         uses: actions/upload-artifact@v4
         with:
           name: Tillbook-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
           retention-days: 30
