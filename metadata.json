@@ -1,0 +1,6 @@
+{
+  "name": "Tillbook",
+  "description": "Shop management workspace for inventory tracking, sales checkout, customer payments, and direct full-bill delivery to customer phone numbers.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

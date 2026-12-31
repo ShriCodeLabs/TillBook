@@ -1,0 +1,512 @@
+{
+  "entities": {
+    "Shop": {
+      "title": "Shop",
+      "description": "Shop profile, business type, billing prefix, tax settings, and receipt configuration owned by a single authenticated shop owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "businessType": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "businessOnboardingCompleted": {
+          "type": "boolean"
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "taxId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["USD", "INR", "EUR", "GBP", "CAD", "AUD", "SGD", "AED"]
+        },
+        "defaultTaxRate": {
+          "type": "number"
+        },
+        "invoicePrefix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "nextInvoiceNumber": {
+          "type": "number"
+        },
+        "defaultCountryCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 6
+        },
+        "upiId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "receiptFooter": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "tagline",
+        "address",
+        "phone",
+        "email",
+        "taxId",
+        "currency",
+        "defaultTaxRate",
+        "invoicePrefix",
+        "nextInvoiceNumber",
+        "defaultCountryCode",
+        "upiId",
+        "receiptFooter",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "An inventory item available for sale at the shop.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sku": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "costPrice": {
+          "type": "number"
+        },
+        "price": {
+          "type": "number"
+        },
+        "stock": {
+          "type": "number"
+        },
+        "lowStockThreshold": {
+          "type": "number"
+        },
+        "barcode": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "sku",
+        "name",
+        "category",
+        "unit",
+        "costPrice",
+        "price",
+        "stock",
+        "lowStockThreshold",
+        "barcode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Shop customer profile and credit ledger isolated to the shop owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^\\+?[0-9\\-\\s]{6,24}$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "totalSpent": {
+          "type": "number"
+        },
+        "totalDue": {
+          "type": "number"
+        },
+        "billCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "phone",
+        "email",
+        "address",
+        "totalSpent",
+        "totalDue",
+        "billCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Bill": {
+      "title": "Bill",
+      "description": "Full itemized invoice/bill generated for a sale and dispatched to a customer phone number.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "customerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of up to 50 line items per bill."
+        },
+        "itemCount": {
+          "type": "number"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discountType": {
+          "type": "string",
+          "enum": ["flat", "percent"]
+        },
+        "discountValue": {
+          "type": "number"
+        },
+        "discountAmount": {
+          "type": "number"
+        },
+        "taxRate": {
+          "type": "number"
+        },
+        "taxAmount": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "paidAmount": {
+          "type": "number"
+        },
+        "dueAmount": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cash", "upi", "card", "bank_transfer", "credit"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["paid", "partial", "pending"]
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": ["not_sent", "sent"]
+        },
+        "deliveryChannel": {
+          "type": "string",
+          "enum": ["none", "whatsapp", "sms", "copied", "printed"]
+        },
+        "sentCount": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "invoiceNumber",
+        "customerId",
+        "customerName",
+        "customerPhone",
+        "items",
+        "itemCount",
+        "subtotal",
+        "discountType",
+        "discountValue",
+        "discountAmount",
+        "taxRate",
+        "taxAmount",
+        "total",
+        "paidAmount",
+        "dueAmount",
+        "paymentMethod",
+        "paymentStatus",
+        "deliveryStatus",
+        "deliveryChannel",
+        "sentCount",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Immutable append-only customer payment ledger entry linked to a bill.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "billId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "customerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "amount": {
+          "type": "number"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["cash", "upi", "card", "bank_transfer"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "billId",
+        "invoiceNumber",
+        "customerId",
+        "customerName",
+        "amount",
+        "method",
+        "note",
+        "createdAt"
+      ]
+    },
+    "PaymentProof": {
+      "title": "PaymentProof",
+      "description": "Compressed UPI payment confirmation photo (PhonePe, GPay, Paytm, etc.) stored separately from payment ledger rows for fast queries and customer record keeping.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "billId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "customerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "amount": {
+          "type": "number"
+        },
+        "upiApp": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "utrRef": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "imageDataUrl": {
+          "type": "string",
+          "maxLength": 260000
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "billId",
+        "invoiceNumber",
+        "customerId",
+        "customerName",
+        "customerPhone",
+        "amount",
+        "upiApp",
+        "utrRef",
+        "imageDataUrl",
+        "note",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/Shop" },
+      "description": "Shop profile, business type, and invoice configuration keyed by owner Firebase UID."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Inventory catalog items belonging to a shop owner."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer directory and credit balances (contains PII; owner-only)."
+    },
+    "/bills/{billId}": {
+      "schema": { "$ref": "#/entities/Bill" },
+      "description": "Generated full invoices and sales history with direct-send status."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Append-only payment transactions linked to bills and customers."
+    },
+    "/paymentProofs/{proofId}": {
+      "schema": { "$ref": "#/entities/PaymentProof" },
+      "description": "Owner-only compressed UPI payment receipt photos linked to customers and bills."
+    }
+  }
+}

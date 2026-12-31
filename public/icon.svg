@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0F1D19"/>
+  <rect x="44" y="44" width="424" height="424" rx="84" fill="#142923" stroke="#224238" stroke-width="4"/>
+  <!-- Stylized receipt / scanner viewfinder mark -->
+  <g transform="translate(106, 116)">
+    <!-- Corner scanner brackets -->
+    <path d="M0 54V20C0 8.954 8.954 0 20 0H54" fill="none" stroke="#6EE7B7" stroke-width="20" stroke-linecap="round"/>
+    <path d="M246 0H280C291.046 0 300 8.954 300 20V54" fill="none" stroke="#6EE7B7" stroke-width="20" stroke-linecap="round"/>
+    <path d="M300 226V260C300 271.046 291.046 280 280 280H246" fill="none" stroke="#6EE7B7" stroke-width="20" stroke-linecap="round"/>
+    <path d="M54 280H20C8.954 280 0 271.046 0 260V226" fill="none" stroke="#6EE7B7" stroke-width="20" stroke-linecap="round"/>
+    <!-- Clean barcode bars -->
+    <rect x="52" y="64" width="20" height="152" rx="6" fill="#FFFFFF"/>
+    <rect x="88" y="64" width="12" height="152" rx="5" fill="#FFFFFF"/>
+    <rect x="116" y="64" width="28" height="152" rx="6" fill="#FFFFFF"/>
+    <rect x="160" y="64" width="14" height="152" rx="5" fill="#FFFFFF"/>
+    <rect x="190" y="64" width="26" height="152" rx="6" fill="#FFFFFF"/>
+    <rect x="232" y="64" width="16" height="152" rx="5" fill="#FFFFFF"/>
+    <!-- Active emerald scan line -->
+    <rect x="26" y="132" width="248" height="16" rx="8" fill="#34D399"/>
+  </g>
+</svg>
