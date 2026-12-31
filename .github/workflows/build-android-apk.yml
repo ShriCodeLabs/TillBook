@@ -15,21 +15,23 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: "24"
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
-          distribution: temurin
-          java-version: 21
+          distribution: "temurin"
+          java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Set up Android SDK (API 36)
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
 
       - name: Install npm dependencies
         run: npm install --legacy-peer-deps
@@ -37,52 +39,32 @@ jobs:
       - name: Build Tillbook web bundle
         run: npm run build
 
-      - name: Create Android project if missing
+      - name: Ensure Android project exists
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
           fi
 
-      - name: Install matching Android SDK platform & accept licenses
+      - name: Configure Android SDK local.properties
         run: |
-          COMPILE_SDK=$(grep -oE 'compileSdkVersion\s*=\s*[0-9]+' android/variables.gradle | grep -oE '[0-9]+' | head -n 1 || echo "37")
-          echo "Detected compileSdkVersion: $COMPILE_SDK"
-          SDK_DIR="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          set +o pipefail
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Android/Sdk}}"
           echo "Using SDK_DIR: $SDK_DIR"
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-${COMPILE_SDK}" || sdkmanager --channel=1 "platforms;android-${COMPILE_SDK}"
-          BUILD_TOOLS=$(sdkmanager --list | grep -oE "build-tools;${COMPILE_SDK}\.[0-9]+\.[0-9]+" | sort -V | tail -n 1 || true)
-          if [ -n "$BUILD_TOOLS" ]; then
-            echo "Installing $BUILD_TOOLS"
-            sdkmanager "$BUILD_TOOLS" || true
+          if [ ! -d "$SDK_DIR" ]; then
+            echo "ERROR: Android SDK directory not found at $SDK_DIR"
+            exit 1
           fi
-          echo "sdk.dir=${SDK_DIR}" > android/local.properties
-
-      - name: Add camera permission for barcode scanner & UPI proof photos
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
-          text = manifest_path.read_text(encoding="utf-8")
-          additions = []
-          if "android.permission.CAMERA" not in text:
-              additions.append('    <uses-permission android:name="android.permission.CAMERA" />')
-          if "android.hardware.camera" not in text:
-              additions.append('    <uses-feature android:name="android.hardware.camera" android:required="false" />')
-          if additions:
-              text = text.replace("<application", "\n".join(additions) + "\n    <application", 1)
-              manifest_path.write_text(text, encoding="utf-8")
-          PY
-
-      - name: Copy Tillbook launcher icons
-        run: |
-          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-            dir="android/app/src/main/res/mipmap-${density}"
-            mkdir -p "$dir"
-            cp -f public/pwa-192x192.png "$dir/ic_launcher.png"
-            cp -f public/pwa-192x192.png "$dir/ic_launcher_round.png"
-            cp -f public/pwa-512x512.png "$dir/ic_launcher_foreground.png"
-          done
+          COMPILE_SDK=$(grep -oE 'compileSdkVersion\s*=\s*[0-9]+' android/variables.gradle | grep -oE '[0-9]+' | head -n 1 || echo "36")
+          echo "Detected compileSdkVersion: $COMPILE_SDK"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          if [ ! -d "$SDK_DIR/platforms/android-${COMPILE_SDK}" ]; then
+            sdkmanager "platform-tools" "platforms;android-${COMPILE_SDK}"
+          fi
+          if ! ls "$SDK_DIR/build-tools/${COMPILE_SDK}."* >/dev/null 2>&1; then
+            sdkmanager "build-tools;${COMPILE_SDK}.0.0"
+          fi
+          printf "sdk.dir=%s\n" "$SDK_DIR" > android/local.properties
+          cat android/local.properties
 
       - name: Sync web build into Android project
         run: npx cap sync android
@@ -93,8 +75,20 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          node -v || true
+          npm -v || true
+          java -version || true
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls -la android/ || true
+          ls -la "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/platforms" || true
+          ls -la "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" || true
+
       - name: Upload downloadable Tillbook APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Tillbook-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
